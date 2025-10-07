@@ -1,0 +1,347 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+int wlcm;
+int ptrn;
+int playing1 = 1;
+int fst_play = 1;
+int mode;
+int x,y;
+char op ='X';
+char plr1 ='X';
+char plr2 = 'O';
+int p1_wins = 0;
+int p2_wins = 0;
+char extr = ' ';
+char board[3][3] = {{' ',' ',' '},{' ',' ',' '},{' ',' ',' '}};
+int playing = 1;
+int tries =0;
+int win = 0;
+char choice;
+void update_score() {
+   FILE *file1,*file2;
+    file1 = fopen("D:/sourceCode/c/player1.txt", "r");
+    char str[100];
+    fgets(str, 100, file1);
+    p1_wins += atoi(str);
+
+    file2 = fopen("D:/sourceCode/c/player2.txt", "r");
+    fgets(str, 100, file2);
+    p2_wins += atoi(str);
+    file1 = fopen("D:/sourceCode/c/player1.txt", "w");
+    file2 = fopen("D:/sourceCode/c/player2.txt", "w");
+    
+    sprintf(str, "%d", p1_wins);
+    fprintf(file1, str);
+    sprintf(str, "%d", p2_wins);
+    fprintf(file2, str);
+    fclose(file1);
+    fclose(file2);
+}
+void print() {
+    for (int i = 0; i < 3; i++)
+    {
+        for (int j = 0; j < 3; j++)
+        {
+            printf(" %c ",board[i][j]);
+            if (j < 2)
+            {
+                printf("|");
+            }
+        }
+        if(i<2) {
+            printf("\n---+---+---\n");
+        }
+    }
+}
+int isBlank(int r,int c) {
+    if(board[r][c]==plr1 || board[r][c] == plr2) {
+        return 0;
+    }
+    return 1;
+}
+void reset() {
+    for (int i = 0; i < 3; i++)
+    {
+        for (int j = 0; j < 3; j++)
+        {
+            board[i][j]= (char)(32);
+        }
+    }
+}
+void play() {
+    reset();
+    printf("\nDo you want to continue playing, Y or N : ");
+    scanf("%c",&choice);
+    scanf("%c",&choice);
+    tries=0;
+    if(choice=='N') {
+        playing=0;
+    }
+}
+void declare(char winner) {
+    printf("\n***************\n");
+    printf("%c is the winner",winner);
+    printf("\n***************\n");
+    if(op == plr1) {
+        p1_wins++;
+    } else {
+        p2_wins++;
+    }
+    print();
+    printf("\n");
+    update_score();
+    play();
+            
+}
+void check(int r,int c) {
+    if((board[r][c]==board[(r+1)%3][c] && board[r][c]==board[(r+2)%3][c]) || (board[r][c]==board[r][(c+1)%3] && board[r][c]==board[r][(c+2)%3])) {
+        win = 1;
+        declare(board[r][c]);   
+    }
+    if(((board[1][1]==board[0][0] && board[1][1]==board[2][2]) || (board[1][1]==board[2][0] && board[1][1]==board[0][2])) && board[1][1]!=' '){
+        win =1;
+        declare(board[r][c]);
+    }
+}
+void check_score() {
+    update_score();
+    FILE *file;
+    file = fopen("D:/sourceCode/c/player1.txt", "r");
+    char myString[100];
+    fgets(myString, 100, file);
+    printf("Player 1's Score is %s.\n", myString);
+    fclose(file);
+
+    file = fopen("D:/sourceCode/c/player2.txt", "r");
+    fgets(myString, 100, file);
+    printf("Player 2's Score is %s.\n", myString);
+    fclose(file);
+}
+int random() {
+    srand(time(0));
+    int r = rand() % 3;
+    int c = rand() % 3;
+    for (int i=0; i < 3; i++)
+    {
+        for (int j = 0; j < 4; j++)
+        {
+            if(!isBlank(r,c)) {
+                c = (c+1)%3;
+            } else {
+                break;
+            }
+        }
+        if (!isBlank(r,c))
+        {
+            r = (r+1)%3;
+        } else {
+            break;
+        }
+        
+        
+    }
+    
+    return r*10 + c;
+    
+}
+void easy() {
+    int r = random();
+    int c = r%10;
+    r = r/10;
+    board[r][c]=plr2;
+    tries++;
+    
+}
+void hard() {
+    int i = 0;
+    switch (i)
+    {
+    case 1 :
+        board[0][0]= plr2;
+        i++;
+        break;
+    case 2 :
+        if(board[x][y] == board[y][x]) {
+            board[0][2]=plr2;
+            ptrn = 1;
+        } else {
+            board[2][2]=plr2;
+            ptrn = 2;
+        }
+        i++;
+        break;
+    case 3 :
+        if (ptrn =1)
+        {
+            if (board[0][1] == ' ')
+            {
+                board[0][1] = plr2;
+            } else if (board[1][1]==' ') 
+            {
+                board[2][0]= plr2;
+                ptrn = 3;
+            } 
+        } else {
+            
+        }
+        
+        i++;
+        break;
+    case 4 :
+        if (ptrn = 3)
+        {
+            if (board[1][1] == ' ')
+            {
+                board[1][1] = plr2;
+            } else {
+                board[1][0] = plr2;
+            }
+            
+        }
+        
+        i++;
+        break;
+    case 5 :
+        /* code */
+        i++;
+        break;
+    
+    default:
+        break;
+    }
+}
+void player() {
+    int question =1;
+    while(question) {
+        printf("\n");
+        print();
+        printf("\n");
+        printf("\n%c's turn, enter row and column : ", plr1);
+        scanf("%d %d",&x,&y);
+        if(x>3 || x<1 || y>3|| y<1) {
+            printf("Sorry place dosen't exists choose another\n");
+            continue;
+        }
+        x--;
+        y--;
+        if(!isBlank(x,y)) {
+            printf("\nPlace already occupied by %c choose another place ", board[x][y]);
+            continue;
+        }
+        board[x][y] = plr1;
+        question = 0;
+    }
+}
+void set_players() {
+    printf("\n\nloading Setting...\n You can now customize players \n Enter what first player should be :");
+    scanf("%c",&plr1);
+    scanf("%c",&plr1);
+    if(plr1==' ') {
+        printf("\nSpace character is not allowed loading default player X");
+        plr1 = 'X';
+    }
+    printf("\nEnter what 2nd Player should be :");
+    scanf("%c",&plr2);
+    scanf("%c",&plr2);
+    if(plr2==' ') {
+        printf("\nSpace character is not allowed loading default O");
+        plr2 = 'O';
+    }
+    op = plr1;
+}
+void help() {
+    printf("This is a guide to know how to play Tic-Tac-Toe\n\n");
+    printf("OBJECTIVE : Be the first player to get three of your marks (X or O) in a row, either: \n -Horizontally \n -Vertically or \n -Diagonally\n");
+    printf("\n\nHow to Play: \n\n");
+    printf("Players take turns placing their symbol (X or O) in an empty square.");
+    printf("\n -Either X or O goes first\n -The game continues until:\n   -One player gets three in a row (they win), or \n   -All 9 squares are filled (it's a draw or tie).\n\n");
+}
+int main() {
+    while (playing1) {
+        win =0;
+        printf("\n\n#####################################\n");
+        printf("Welcome to the game of Tic Tac Toe...\n");
+        printf("#####################################\n\n");
+        printf("1. Play with BOT \n2. Play with Friend \n3. Check Score \n4. Settings \n5. Help \n6. Exit \n\nEnter You Choice : ");
+        scanf(" %d",&wlcm);
+        switch (wlcm)
+        {
+        case 1 :
+            printf("Choose mode : \n1.Easy \n2.Extreme \nEnter your choice : ");
+            scanf("%d",&mode);
+            printf("\n");
+            if(mode!=1 && mode!=2) {
+                printf("Default mode Easy is running.");
+                mode = 1;
+            }
+            if(mode == 2) {
+                for (int i = 0; i < 9; i++)
+                {
+                    if(i%2==0) {
+                        hard();
+                    } else {
+                        player();
+                    }
+                    check(x,y);
+                }
+                
+            } else {
+                printf("Choose who goes first : \n1. You \n2. Bot \nEnter your choice : ");
+                int i;
+                scanf("%d",&i);
+                printf("\n");
+                if(i!=1 && i!=2) {
+                    printf("Wrong input, Bot goes first.");
+                    i =2;
+                }
+                int n = 9;
+                i--;
+                if(i==1) {
+                    n++;
+                }
+                for(int i =0; i<n;i++) {
+                    if(i%2==0) {
+                        player();
+                    } else {
+                        easy();
+                    }
+                    check(x,y);
+                }
+                reset();
+            }
+            
+            
+            break;
+        case 2 :
+            printf("\n\nCommencing P2P Tic-Tac-Toe...\n");
+            for (int i = 0; i < 9; i++)
+            {
+
+                player();
+                extr = plr1;
+                plr1 =plr2;
+                plr2 =extr;
+                check(x,y);
+            }
+            reset();
+            
+            break;
+        case 3 :
+            check_score();
+            break;
+        case 4 :
+            set_players();
+            break;
+        case 5 :
+            help();
+            break;
+        default:
+            playing1 = 0;
+            break;
+        }
+    }
+    check_score();
+    return 0;
+}
